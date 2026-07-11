@@ -302,7 +302,7 @@ with tab_overview:
             hovertemplate="<b>%{label}</b><br>Revenue: $%{value:,.0f}<extra></extra>",
             textfont=dict(size=13),
         )
-        st.plotly_chart(style_fig(fig_tree, "Revenue by Zone → Trip Type"), use_container_width=True)
+        st.plotly_chart(style_fig(fig_tree, "Revenue by Zone → Trip Type"), width='stretch')
 
     with col_right:
         share = df.groupby(PRODUCT_COL, as_index=False)["trip_id"].count().rename(columns={"trip_id": "trips"})
@@ -314,7 +314,7 @@ with tab_overview:
             hovertemplate="<b>%{label}</b><br>%{value:,} trips (%{percent})<extra></extra>",
             textinfo="percent",
         )
-        st.plotly_chart(style_fig(fig_donut, "Share of Trips by Type"), use_container_width=True)
+        st.plotly_chart(style_fig(fig_donut, "Share of Trips by Type"), width='stretch')
 
 # ═══════════════════════════════ TRENDS ═══════════════════════════════
 with tab_trends:
@@ -332,7 +332,7 @@ with tab_trends:
         hovertemplate="<b>%{fullData.name}</b><br>%{x|%b %d}: %{y:,.0f}<extra></extra>",
         line=dict(width=2.5),
     )
-    st.plotly_chart(style_fig(fig_line, f"Daily {metric_choice.title()} by Trip Type"), use_container_width=True)
+    st.plotly_chart(style_fig(fig_line, f"Daily {metric_choice.title()} by Trip Type"), width='stretch')
 
     c1, c2 = st.columns(2)
     with c1:
@@ -342,7 +342,7 @@ with tab_trends:
             color_discrete_map=color_map,
         )
         fig_hour.update_traces(hovertemplate="Hour %{x}:00<br>%{y:,} trips<extra></extra>")
-        st.plotly_chart(style_fig(fig_hour, "Trips by Hour of Day"), use_container_width=True)
+        st.plotly_chart(style_fig(fig_hour, "Trips by Hour of Day"), width='stretch')
 
     with c2:
         dow_order = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
@@ -352,7 +352,7 @@ with tab_trends:
             color_discrete_map=color_map, category_orders={"dow": dow_order}, barmode="stack",
         )
         fig_dow.update_traces(hovertemplate="<b>%{fullData.name}</b><br>%{x}: %{y:,} trips<extra></extra>")
-        st.plotly_chart(style_fig(fig_dow, "Trips by Day of Week"), use_container_width=True)
+        st.plotly_chart(style_fig(fig_dow, "Trips by Day of Week"), width='stretch')
 
 # ═══════════════════════════════ PRODUCT COMPARISON ═══════════════════════════════
 with tab_compare:
@@ -378,7 +378,7 @@ with tab_compare:
     fig_bar.update_traces(
         hovertemplate="<b>%{x}</b><br>" + metric_pick.replace("_", " ") + ": %{y:.2f}<extra></extra>",
     )
-    st.plotly_chart(style_fig(fig_bar, f"{metric_pick.replace('_',' ').title()} by Trip Type"), use_container_width=True)
+    st.plotly_chart(style_fig(fig_bar, f"{metric_pick.replace('_',' ').title()} by Trip Type"), width='stretch')
 
     c1, c2 = st.columns(2)
     with c1:
@@ -389,7 +389,7 @@ with tab_compare:
         )
         fig_grouped.update_traces(hovertemplate="<b>%{fullData.name}</b><br>%{x}: $%{y:.2f} avg fare<extra></extra>")
         fig_grouped.update_xaxes(tickangle=-30)
-        st.plotly_chart(style_fig(fig_grouped, "Avg Fare by Zone & Type"), use_container_width=True)
+        st.plotly_chart(style_fig(fig_grouped, "Avg Fare by Zone & Type"), width='stretch')
 
     with c2:
         sun = df.groupby([PRODUCT_COL, "rider_segment"], as_index=False)["trip_id"].count().rename(columns={"trip_id": "trips"})
@@ -398,14 +398,14 @@ with tab_compare:
             color=PRODUCT_COL, color_discrete_map=color_map,
         )
         fig_sun.update_traces(hovertemplate="<b>%{label}</b><br>%{value:,} trips<extra></extra>")
-        st.plotly_chart(style_fig(fig_sun, "Trip Type → Rider Segment"), use_container_width=True)
+        st.plotly_chart(style_fig(fig_sun, "Trip Type → Rider Segment"), width='stretch')
 
 # ═══════════════════════════════ RAW DATA ═══════════════════════════════
 with tab_raw:
     st.markdown(f"Showing **{len(df):,}** of **{len(df_raw):,}** total trips (filtered)")
     st.dataframe(
         df.drop(columns=["revenue", "week", "dow"]).sort_values("date", ascending=False),
-        use_container_width=True,
+        width='stretch',
         height=520,
     )
     st.download_button(
