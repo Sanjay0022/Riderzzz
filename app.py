@@ -3,10 +3,18 @@ RideFlow Analytics — Rideshare Operations Dashboard
 A custom-branded Streamlit dashboard for exploring trip, fare, and rider data.
 """
 
+import os
+
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+
+# Resolve data.csv relative to this script's own folder, not the process's
+# working directory — this is what prevents "FileNotFoundError: data.csv"
+# on Streamlit Cloud when the app is launched from a different cwd.
+APP_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_PATH = os.path.join(APP_DIR, "data.csv")
 
 # ──────────────────────────────────────────────────────────────────────────
 # PAGE CONFIG
@@ -22,7 +30,13 @@ st.set_page_config(
 # DATA LOADING
 # ──────────────────────────────────────────────────────────────────────────
 @st.cache_data
-def load_data(path: str = "data.csv") -> pd.DataFrame:
+def load_data(path: str = DATA_PATH) -> pd.DataFrame:
+    if not os.path.exists(path):
+        st.error(
+            f"Couldn't find `data.csv` at `{path}`. "
+            "Make sure data.csv is committed to the same folder as app.py in your repo."
+        )
+        st.stop()
     df = pd.read_csv(path, parse_dates=["date"])
     df["revenue"] = df["fare"]
     df["week"] = df["date"].dt.to_period("W").apply(lambda p: p.start_time)
